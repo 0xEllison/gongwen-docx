@@ -1,0 +1,4 @@
+interface:
+  display_name: "公文编制与排版"
+  short_description: "起草、整理和排版中文公文，按指定字体、字号、页边距和行距生成 Word 文档"
+  default_prompt: "请用 $gongwen-docx 根据我提供的材料编制一份公文，按约定格式排版并交付可编辑的 Word 文档。"
