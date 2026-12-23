@@ -2,6 +2,20 @@
 
 一个用于中文公文起草和 Word 排版的 Codex Skill。可以根据材料生成可编辑的 DOCX，也可以只调整已有公文中的指定段落，另存为新文件。
 
+## 排版效果预览
+
+《关于开展年度档案移交工作的通知》展示了二号加粗主标题、三级标题、正文、落款和版记在一页 A4 纸上的排版效果。
+
+[下载 Word 样稿（DOCX）](examples/年度档案移交通知.docx?raw=true) · [查看高清原图（PNG）](examples/年度档案移交通知.png?raw=true)
+
+<p align="center">
+  <a href="examples/年度档案移交通知.png?raw=true">
+    <img src="examples/年度档案移交通知.png" width="620" alt="年度档案移交通知整页预览，主标题居中加粗，正文分三级，右下方为落款和日期，页底为版记">
+  </a>
+</p>
+
+预览图由 LibreOffice 使用替代字体渲染。Word 样稿保留了下方排版规则指定的字体，实际字形和换行可能因设备而异。
+
 ## 在 Codex 中使用
 
 将仓库克隆到本机的 Codex 技能目录，确保执行脚本的 Python 3 环境已安装 `python-docx`。
