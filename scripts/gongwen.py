@@ -43,10 +43,13 @@ def child(parent, tag, **values):
     return node
 
 
-def typography(obj, role):
+def typography(obj, role, bold_title):
     _, family, points = STYLES[role]
     obj.font.name = family
     obj.font.size = Pt(points)
+    if role == "标题" and bold_title:
+        obj.font.bold = True
+        obj.font.cs_bold = True
     props = obj._element.get_or_add_rPr()
     names = props.find(qn("w:rFonts"))
     for key in list(names.attrib):
@@ -69,7 +72,7 @@ def spacing(obj):
     obj.paragraph_format.line_spacing = Pt(28)
 
 
-def new_styles(doc):
+def new_styles(doc, bold_title):
     for role, (name, _, _) in STYLES.items():
         if name in doc.styles:
             style = doc.styles[name]
@@ -81,7 +84,7 @@ def new_styles(doc):
         for old in style.element.xpath("./w:rPr|./w:pPr"):
             style.element.remove(old)
         style.font.color.rgb = RGBColor(0, 0, 0)
-        typography(style, role)
+        typography(style, role, bold_title)
         spacing(style)
         fmt = style.paragraph_format
         fmt.space_before = Pt(0)
@@ -124,13 +127,13 @@ def check_role(i, role):
         raise ValueError(f"第 {i} 行的段落类型应为 {'、'.join(STYLES)} 之一")
 
 
-def new_doc(source):
+def new_doc(source, bold_title):
     doc = Document()
     section = doc.sections[0]
     section.page_width, section.page_height = Mm(210), Mm(297)
     for grid in section._sectPr.xpath("./w:docGrid"):
         section._sectPr.remove(grid)
-    new_styles(doc)
+    new_styles(doc, bold_title)
     data = {}
     previous = None
     for i, role, text in rows(source):
@@ -168,7 +171,7 @@ def text_runs(p):
         yield Run(node, p)
 
 
-def apply(doc, data, margins, fresh):
+def apply(doc, data, margins, fresh, bold_title):
     if not data:
         raise ValueError("没有指定任何段落")
     if margins:
@@ -185,10 +188,10 @@ def apply(doc, data, margins, fresh):
             raise ValueError(f"第 {n} 段无普通文字，请检查段号")
         spacing(p)
         for run in runs:
-            typography(run, role)
+            typography(run, role, bold_title)
 
 
-def checked_save(doc, data, margins, original, target):
+def checked_save(doc, data, margins, original, target, bold_title):
     if target.suffix.lower() != ".docx":
         raise ValueError("输出文件名应以 .docx 结尾")
     stream = BytesIO()
@@ -211,6 +214,8 @@ def checked_save(doc, data, margins, original, target):
         if not runs:
             raise ValueError(f"第 {n} 段文字丢失")
         for run in runs:
+            if role == "标题" and bold_title and (run.bold is not True or run.font.cs_bold is not True):
+                raise ValueError(f"第 {n} 段主标题加粗校验失败")
             names = run._r.rPr.rFonts
             if run.font.size != Pt(points) or any(names.get(qn("w:" + k)) != family for k in SLOTS):
                 raise ValueError(f"第 {n} 段字体或字号校验失败")
@@ -234,10 +239,13 @@ def main():
     edit.add_argument("mapping", type=Path)
     edit.add_argument("output", type=Path)
     edit.add_argument("--margins", action="store_true", help="同时对所有节应用公文页边距")
+    for command in (new, edit):
+        command.add_argument("--no-title-bold", dest="bold_title", action="store_false",
+                             help="不额外加粗主标题。新稿用常规字重，套排时保留原字重")
     args = parser.parse_args()
     fresh = args.mode == "new"
     if fresh:
-        doc, data = new_doc(args.draft)
+        doc, data = new_doc(args.draft, args.bold_title)
     else:
         doc = Document(args.docx)
         if args.mode == "list":
@@ -248,8 +256,8 @@ def main():
         data = read_map(args.mapping, len(doc.paragraphs))
     original = [p.text for p in doc.paragraphs]
     margins = fresh or args.margins
-    apply(doc, data, margins, fresh)
-    checked_save(doc, data, margins, original, args.output)
+    apply(doc, data, margins, fresh, args.bold_title)
+    checked_save(doc, data, margins, original, args.output, args.bold_title)
 
 
 if __name__ == "__main__":
