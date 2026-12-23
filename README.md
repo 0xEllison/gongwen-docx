@@ -2,6 +2,8 @@
 
 一个用于中文公文起草和 Word 排版的 Codex Skill。可以根据材料生成可编辑的 DOCX，也可以只调整已有公文中的指定段落，另存为新文件。
 
+**[下载 v1.0.0 安装包（ZIP）](https://github.com/0xEllison/gongwen-docx/releases/download/v1.0.0/gongwen-docx-v1.0.0.zip)** · [查看版本说明](https://github.com/0xEllison/gongwen-docx/releases/tag/v1.0.0) · [安装方法](#在-codex-中使用)
+
 ## 排版效果预览
 
 《关于开展年度档案移交工作的通知》展示了二号加粗主标题、三级标题、正文、落款和版记在一页 A4 纸上的排版效果。
@@ -18,13 +20,15 @@
 
 ## 在 Codex 中使用
 
-将仓库克隆到本机的 Codex 技能目录，确保执行脚本的 Python 3 环境已安装 `python-docx`。
+解压上方的 ZIP 安装包，将包含 `SKILL.md` 的 `gongwen-docx` 文件夹放入 `~/.codex/skills/`。如果设置了 `CODEX_HOME`，请放入 `$CODEX_HOME/skills/`。安装后，`SKILL.md` 应直接位于 `skills/gongwen-docx/` 下。
+
+也可以通过 Git 安装，获取主分支的最新版本。
 
 ```sh
 git clone https://github.com/0xEllison/gongwen-docx.git "${CODEX_HOME:-$HOME/.codex}/skills/gongwen-docx"
 ```
 
-在新对话中输入需求，例如
+确保运行脚本的 Python 3 环境已安装 `python-docx`，然后在 Codex 新对话中输入需求，例如
 
 > 请用 $gongwen-docx 把所附工作安排写成一份通知，保留原定时间和责任部门，生成可编辑的 Word 文档。
 
